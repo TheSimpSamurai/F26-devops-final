@@ -8,7 +8,7 @@
     app_dir: /home/djloc/url-shortener
     image_name: baller-node
     container_name: node-app
-    base_url: "http://34.61.90.53:3000"
+    base_url: "http://35.238.46.215:3000"
 
   tasks:
 
