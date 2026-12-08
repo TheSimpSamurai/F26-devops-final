@@ -1,0 +1,57 @@
+---
+- name: Deploy the node.js app
+  hosts: webservers
+  become: true
+
+  vars:
+    repo_url: "https://github.com/TheSimpSamurai/F26-devops-final"
+    app_dir: /home/djloc/url-shortener
+    image_name: baller-node
+    container_name: node-app
+    base_url: "http://34.61.90.53:3000"
+
+  tasks:
+
+    - name: Install required packages
+      ansible.builtin.apt:
+        name:
+          - docker.io
+          - git
+          - python3-docker
+        state: present
+        update_cache: true
+
+    - name: Start and enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Clone application repository
+      ansible.builtin.git:
+        repo: "{{ repo_url }}"
+        dest: "{{ app_dir }}"
+        version: main
+        update: true
+
+    - name: Build application Docker image
+      community.docker.docker_image:
+        name: "{{ image_name }}"
+        tag: latest
+        source: build
+        force_source: true
+        build:
+          path: "{{ app_dir }}"
+          pull: true
+
+    - name: Run application container
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}:latest"
+        state: started
+        recreate: true
+        restart_policy: unless-stopped
+        published_ports:
+          - "3000:8080"
+        env:
+          BASE_URL: "{{ base_url }}"
