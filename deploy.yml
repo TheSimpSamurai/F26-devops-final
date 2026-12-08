@@ -1,6 +1,6 @@
 ---
 - name: Deploy the node.js app
-  hosts: webservers
+  hosts: app_servers
   become: true
 
   vars:
