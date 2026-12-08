@@ -31,7 +31,7 @@
       ansible.builtin.git:
         repo: "{{ repo_url }}"
         dest: "{{ app_dir }}"
-        version: main
+        version: master
         update: true
 
     - name: Build application Docker image
@@ -52,6 +52,6 @@
         recreate: true
         restart_policy: unless-stopped
         published_ports:
-          - "3000:8080"
+          - "3000:3000"
         env:
           BASE_URL: "{{ base_url }}"
